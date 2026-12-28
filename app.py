@@ -183,61 +183,77 @@ with st.sidebar:
 # 6. Centered ElevenLabs-Style Emerald Orb & Quick Prompts
 st.markdown("""
     <style>
-    @keyframes swirlClockwise {
-        0% { transform: rotate(0deg) scale(1.06); }
-        50% { transform: rotate(180deg) scale(1.16); }
-        100% { transform: rotate(360deg) scale(1.06); }
+    @keyframes morphEmerald {
+        0%, 100% {
+            border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+            transform: rotate(0deg) scale(1);
+        }
+        33% {
+            border-radius: 54% 46% 52% 48% / 48% 53% 47% 52%;
+            transform: rotate(120deg) scale(1.03);
+        }
+        66% {
+            border-radius: 47% 53% 48% 52% / 53% 47% 52% 48%;
+            transform: rotate(240deg) scale(0.98);
+        }
     }
-    @keyframes swirlCounter {
-        0% { transform: rotate(360deg) scale(1.12); }
-        50% { transform: rotate(180deg) scale(1.02); }
-        100% { transform: rotate(0deg) scale(1.12); }
+    @keyframes emeraldPlasma {
+        0% {
+            background-position: 0% 50%, 100% 50%, 50% 0%;
+            transform: rotate(0deg) scale(1.15);
+        }
+        50% {
+            background-position: 100% 50%, 0% 50%, 50% 100%;
+            transform: rotate(180deg) scale(1.26);
+        }
+        100% {
+            background-position: 0% 50%, 100% 50%, 50% 0%;
+            transform: rotate(360deg) scale(1.15);
+        }
     }
     #voice-orb {
         position: relative;
-        width: 72px;
-        height: 72px;
+        width: 76px;
+        height: 76px;
         margin: 1.5rem auto 1.5rem auto;
         border-radius: 50%;
         overflow: hidden;
-        background: #010f0a;
-        box-shadow: inset 0 2px 5px rgba(52, 211, 153, 0.35), inset 0 -8px 16px rgba(0, 0, 0, 0.96);
+        background: #010a07;
+        box-shadow:
+            inset 0 2px 5px rgba(110, 231, 183, 0.35),
+            inset 0 -12px 22px rgba(0, 0, 0, 0.98),
+            inset 4px 0 14px rgba(4, 120, 87, 0.55);
+        animation: morphEmerald 10s ease-in-out infinite;
     }
-    /* Deep velvety emerald fluid base */
+    /* Deep ElevenLabs emerald plasma ribbons */
     #voice-orb::before {
         content: "";
         position: absolute;
-        inset: -30%;
-        background: conic-gradient(
-            from 0deg,
-            #010f0a 0%,
-            #022c22 25%,
-            #047857 48%,
-            #10b981 58%,
-            #064e3b 76%,
-            #010f0a 100%
-        );
-        filter: blur(7px);
-        animation: swirlClockwise 9s linear infinite;
+        inset: -35%;
+        background:
+            radial-gradient(circle at 26% 30%, #059669 0%, transparent 48%),
+            radial-gradient(circle at 74% 64%, #10b981 0%, transparent 46%),
+            radial-gradient(circle at 48% 82%, #064e3b 0%, transparent 58%);
+        background-size: 160% 160%;
+        filter: blur(8px);
+        animation: emeraldPlasma 9s ease-in-out infinite;
     }
-    /* Rich secondary emerald wave + subtle glass rim (no pale washout) */
+    /* 3D glass dome reflection & deep obsidian rim */
     #voice-orb::after {
         content: "";
         position: absolute;
-        inset: -15%;
-        border-radius: 50%;
+        inset: 0;
+        border-radius: inherit;
         background:
-            radial-gradient(circle at 30% 25%, rgba(167, 243, 208, 0.28) 0%, transparent 42%),
-            conic-gradient(from 180deg, rgba(1, 15, 10, 0.7) 0%, rgba(5, 150, 105, 0.55) 40%, rgba(2, 44, 34, 0.8) 75%, rgba(1, 15, 10, 0.7) 100%);
-        filter: blur(5px);
-        animation: swirlCounter 12s linear infinite;
+            radial-gradient(circle at 32% 24%, rgba(209, 250, 229, 0.34) 0%, rgba(16, 185, 129, 0.08) 22%, transparent 48%),
+            radial-gradient(circle at 50% 50%, transparent 48%, rgba(1, 7, 5, 0.93) 100%);
     }
-    /* High-speed fluid circulation when speaking */
+    /* Active speaking state: faster liquid morphing & rapid internal wave circulation */
+    #voice-orb.speaking {
+        animation: morphEmerald 2.4s ease-in-out infinite;
+    }
     #voice-orb.speaking::before {
-        animation: swirlClockwise 1.4s linear infinite;
-    }
-    #voice-orb.speaking::after {
-        animation: swirlCounter 1.9s linear infinite;
+        animation: emeraldPlasma 1.8s ease-in-out infinite;
     }
     </style>
     <div style="width: 100%; display: flex; justify-content: center;">
