@@ -180,7 +180,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Centered ElevenLabs-Style Dual-Wave Emerald Orb & Quick Prompts
+# 6. Centered ElevenLabs-Style Emerald Orb & Quick Prompts
 st.markdown("""
     <style>
     @keyframes swirlClockwise {
@@ -197,13 +197,12 @@ st.markdown("""
         position: relative;
         width: 72px;
         height: 72px;
-        margin: 1rem auto 14px auto;
+        margin: 1.5rem auto 1.5rem auto;
         border-radius: 50%;
         overflow: hidden;
         background: #021c14;
         box-shadow: inset 0 2px 6px rgba(167, 243, 208, 0.45), inset 0 -6px 14px rgba(0, 0, 0, 0.92);
     }
-    /* Primary emerald fluid wave (slow drift at rest) */
     #voice-orb::before {
         content: "";
         position: absolute;
@@ -220,7 +219,6 @@ st.markdown("""
         filter: blur(7px);
         animation: swirlClockwise 9s linear infinite;
     }
-    /* Secondary counter-rotating ribbon + glass highlight */
     #voice-orb::after {
         content: "";
         position: absolute;
@@ -233,7 +231,6 @@ st.markdown("""
         filter: blur(5px);
         animation: swirlCounter 12s linear infinite;
     }
-    /* High-speed fluid circulation when speaking */
     #voice-orb.speaking::before {
         animation: swirlClockwise 1.4s linear infinite;
     }
@@ -241,11 +238,10 @@ st.markdown("""
         animation: swirlCounter 1.9s linear infinite;
     }
     </style>
- #   <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-  #      <div id="voice-orb"></div>
-  #      <h2 style="margin: 0; padding: 0; text-align: center; width: 100%;">Voice Agent</h2>
- #   </div>
-#""", unsafe_allow_html=True)
+    <div style="width: 100%; display: flex; justify-content: center;">
+        <div id="voice-orb"></div>
+    </div>
+""", unsafe_allow_html=True)
 
 quick_prompt = None
 if not st.session_state.messages:
