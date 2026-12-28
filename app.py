@@ -180,26 +180,48 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Centered Glowing Orb & Quick Prompts
+# 6. Centered ElevenLabs-Style Rotating Orb & Quick Prompts
 st.markdown("""
     <style>
-    @keyframes voicePulse {
-        0% { transform: scale(1); box-shadow: 0 0 25px rgba(139, 92, 246, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.8); }
-        50% { transform: scale(1.16); box-shadow: 0 0 50px rgba(96, 165, 250, 1), 0 0 80px rgba(167, 139, 250, 0.8), inset 0 0 18px rgba(255, 255, 255, 1); }
-        100% { transform: scale(1); box-shadow: 0 0 25px rgba(139, 92, 246, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.8); }
+    @keyframes spinFluid {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
     }
     #voice-orb {
-        width: 64px;
-        height: 64px;
-        margin: 1rem auto 12px auto;
+        position: relative;
+        width: 68px;
+        height: 68px;
+        margin: 1rem auto 14px auto;
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #e0c3fc 0%, #8ec5fc 35%, #5b21b6 75%, #1e1b4b 100%);
-        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.6);
-        transition: all 0.3s ease;
+        overflow: hidden;
+        background: #0f172a;
+        box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -4px 10px rgba(0, 0, 0, 0.8);
     }
-    #voice-orb.speaking {
-        animation: voicePulse 1.1s infinite ease-in-out;
-        background: radial-gradient(circle at 30% 30%, #ffffff 0%, #93c5fd 35%, #7c3aed 75%, #2e1065 100%);
+    #voice-orb::before {
+        content: "";
+        position: absolute;
+        inset: -25%;
+        background: conic-gradient(
+            from 0deg,
+            #1e1b4b,
+            #6366f1,
+            #38bdf8,
+            #c084fc,
+            #0f172a,
+            #1e1b4b
+        );
+        filter: blur(8px);
+        animation: spinFluid 7s linear infinite;
+    }
+    #voice-orb::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.05) 35%, transparent 70%);
+    }
+    #voice-orb.speaking::before {
+        animation: spinFluid 1.6s linear infinite;
     }
     </style>
     <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
