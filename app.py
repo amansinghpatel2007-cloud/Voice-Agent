@@ -184,6 +184,8 @@ with st.sidebar:
         st.rerun()
 
 # 6. Welcome Header & Quick Prompts
+quick_prompt = None
+
 if not st.session_state.messages:
     st.markdown("""
         <div style="display: flex; flex-direction: column; align-items: center; margin-top: 2rem; margin-bottom: 1rem;">
@@ -198,6 +200,21 @@ if not st.session_state.messages:
             <h2 style="margin: 0; text-align: center;">Voice Agent</h2>
         </div>
     """, unsafe_allow_html=True)
+    st.markdown(
+        "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
+        unsafe_allow_html=True
+    )
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        if st.button("🌤️ Bhopal Weather", use_container_width=True):
+            quick_prompt = "भोपाल का मौसम कैसा है?"
+    with col2:
+        if st.button("🇮🇳 हिंदी में बात करें", use_container_width=True):
+            quick_prompt = "नमस्ते! तुम मेरी क्या मदद कर सकती हो?"
+    with col3:
+        if st.button("💡 Tell a fun fact", use_container_width=True):
+            quick_prompt = "Tell me an interesting science fact."
 
 # 7. Display Chat History
 for msg in st.session_state.messages:
