@@ -50,13 +50,12 @@ def get_weather(city: str) -> str:
     except Exception as e:
         return f"Error fetching weather: {e}"
 
-# 3. Hybrid Voice Output (True Male MP3 for English + Browser Female Voice for Hindi)
+# 3. Hybrid Voice Output + Orb Glow Sync
 @st.cache_resource
 def get_client():
     return genai.Client()
 
 async def _generate_en_male_audio(text: str) -> bytes:
-    # Try GuyNeural first, then AndrewMultilingualNeural
     for voice_id in ["en-US-GuyNeural", "en-US-AndrewMultilingualNeural"]:
         try:
             communicate = edge_tts.Communicate(
@@ -77,7 +76,7 @@ async def _generate_en_male_audio(text: str) -> bytes:
     return b""
 
 def speak_browser_voice(text: str, is_hindi: bool):
-    """Plays browser voice (female for Hindi, or male fallback for English)."""
+    """Plays browser voice and triggers orb glow while speaking."""
     safe_text = json.dumps(text)
     target_lang = "hi-IN" if is_hindi else "en-US"
     rate = 1.0 if is_hindi else 0.90
@@ -86,6 +85,7 @@ def speak_browser_voice(text: str, is_hindi: bool):
     <script>
     (function() {{
         const synth = window.parent.speechSynthesis || window.speechSynthesis;
+        const orb = window.parent.document.getElementById("voice-orb");
         if (!synth) return;
         synth.cancel();
 
@@ -94,6 +94,10 @@ def speak_browser_voice(text: str, is_hindi: bool):
             const utterance = new SpeechSynthesisUtterance({safe_text});
             utterance.lang = "{target_lang}";
             utterance.rate = {rate};
+
+            utterance.onstart = () => {{ if (orb) orb.classList.add("speaking"); }};
+            utterance.onend = () => {{ if (orb) orb.classList.remove("speaking"); }};
+            utterance.onerror = () => {{ if (orb) orb.classList.remove("speaking"); }};
 
             if ("{target_lang}" === "hi-IN") {{
                 const hiFemale = voices.find(v =>
@@ -129,7 +133,7 @@ def speak_browser_voice(text: str, is_hindi: bool):
     components.html(js_code, height=0, width=0)
 
 def speak_response(text: str):
-    """Uses true neural male voice for English (works on all mobile phones) and female voice for Hindi."""
+    """Plays neural male MP3 for English or browser female voice for Hindi, pulsing the orb."""
     clean_text = re.sub(r"[*_#`~]", "", text).strip()
     if not clean_text:
         return
@@ -137,19 +141,24 @@ def speak_response(text: str):
     is_hindi = bool(re.search(r"[\u0900-\u097F]", clean_text))
 
     if is_hindi:
-        # Hindi -> Always female voice via browser
         speak_browser_voice(clean_text, is_hindi=True)
     else:
-        # English -> Generate real neural male MP3 so mobile phones always play a male voice
         audio_bytes = asyncio.run(_generate_en_male_audio(clean_text))
         if audio_bytes:
             b64_audio = base64.b64encode(audio_bytes).decode("utf-8")
-            audio_html = f"""
-                <audio autoplay="true" playsinline="true" style="display:none;">
-                    <source src="data:audio/mp3;base64,{b64_audio}" type="audio/mp3">
-                </audio>
+            audio_js = f"""
+            <script>
+            (function() {{
+                const orb = window.parent.document.getElementById("voice-orb");
+                const audio = new Audio("data:audio/mp3;base64,{b64_audio}");
+                audio.onplay = () => {{ if (orb) orb.classList.add("speaking"); }};
+                audio.onended = () => {{ if (orb) orb.classList.remove("speaking"); }};
+                audio.onerror = () => {{ if (orb) orb.classList.remove("speaking"); }};
+                audio.play().catch(() => {{ if (orb) orb.classList.remove("speaking"); }});
+            }})();
+            </script>
             """
-            st.markdown(audio_html, unsafe_allow_html=True)
+            components.html(audio_js, height=0, width=0)
         else:
             speak_browser_voice(clean_text, is_hindi=False)
 
@@ -183,28 +192,41 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Welcome Header & Quick Prompts
+# 6. Persistent Centered Glowing Orb & Quick Prompts
+st.markdown("""
+    <style>
+    @keyframes voicePulse {
+        0% { transform: scale(1); box-shadow: 0 0 25px rgba(139, 92, 246, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.8); }
+        50% { transform: scale(1.16); box-shadow: 0 0 50px rgba(96, 165, 250, 1), 0 0 80px rgba(167, 139, 250, 0.8), inset 0 0 18px rgba(255, 255, 255, 1); }
+        100% { transform: scale(1); box-shadow: 0 0 25px rgba(139, 92, 246, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.8); }
+    }
+    #voice-orb {
+        width: 64px;
+        height: 64px;
+        margin: 1rem auto 12px auto;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #e0c3fc 0%, #8ec5fc 35%, #5b21b6 75%, #1e1b4b 100%);
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.6);
+        transition: all 0.3s ease;
+    }
+    #voice-orb.speaking {
+        animation: voicePulse 1.1s infinite ease-in-out;
+        background: radial-gradient(circle at 30% 30%, #ffffff 0%, #93c5fd 35%, #7c3aed 75%, #2e1065 100%);
+    }
+    </style>
+    <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div id="voice-orb"></div>
+        <h2 style="margin: 0; padding: 0; text-align: center; width: 100%;">Voice Agent</h2>
+    </div>
+""", unsafe_allow_html=True)
+
 quick_prompt = None
 
 if not st.session_state.messages:
-    st.markdown("""
-        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 2rem; margin-bottom: 1rem;">
-            <div style="
-                width: 64px;
-                height: 64px;
-                border-radius: 50%;
-                background: radial-gradient(circle at 30% 30%, #e0c3fc 0%, #8ec5fc 35%, #5b21b6 75%, #1e1b4b 100%);
-                box-shadow: 0 0 25px rgba(139, 92, 246, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.7);
-                margin-bottom: 12px;
-            "></div>
-            <h2 style="margin: 0; text-align: center;">Voice Agent</h2>
-        </div>
-    """, unsafe_allow_html=True)
     st.markdown(
         "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
         unsafe_allow_html=True
     )
-    
     col1, col2, col3 = st.columns(3)
     with col1:
         if st.button("🌤️ Bhopal Weather", use_container_width=True):
@@ -230,23 +252,3 @@ if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
-
-    with st.chat_message("assistant"):
-        for attempt in range(3):
-            try:
-                response = st.session_state.chat.send_message(prompt)
-                break
-            except ServerError:
-                if attempt < 2:
-                    time.sleep(2)
-                else:
-                    st.warning("AI servers are busy right now. Please try again in a few seconds.")
-                    st.stop()
-
-        reply = response.text or "Sorry, I couldn't generate a response. Please try again."
-        st.markdown(reply)
-        speak_response(reply)
-
-    st.session_state.messages.append({"role": "assistant", "content": reply})
-    if quick_prompt:
-        st.rerun()
