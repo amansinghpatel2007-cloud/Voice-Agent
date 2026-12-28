@@ -155,7 +155,7 @@ def speak_response(text: str):
 if "chat" not in st.session_state:
     client = get_client()
     st.session_state.chat = client.chats.create(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(
             system_instruction=(
                 "You are a helpful, friendly Voice Agent. Follow these strict language rules:\n"
