@@ -185,25 +185,19 @@ with st.sidebar:
 
 # 6. Welcome Header & Quick Prompts
 if not st.session_state.messages:
-    st.markdown("<h2 style='text-align: center; margin-top: 2rem;'>🔮 Voice Agent</h2>", unsafe_allow_html=True)
-    st.markdown(
-        "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
-        unsafe_allow_html=True
-    )
-    
-    col1, col2, col3 = st.columns(3)
-    quick_prompt = None
-    with col1:
-        if st.button("🌤️ Bhopal Weather", use_container_width=True):
-            quick_prompt = "भोपाल का मौसम कैसा है?"
-    with col2:
-        if st.button("🇮🇳 हिंदी में बात करें", use_container_width=True):
-            quick_prompt = "नमस्ते! तुम मेरी क्या मदद कर सकती हो?"
-    with col3:
-        if st.button("💡 Tell a fun fact", use_container_width=True):
-            quick_prompt = "Tell me an interesting science fact."
-else:
-    quick_prompt = None
+    st.markdown("""
+        <div style="display: flex; flex-direction: column; align-items: center; margin-top: 2rem; margin-bottom: 1rem;">
+            <div style="
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 30% 30%, #e0c3fc 0%, #8ec5fc 35%, #5b21b6 75%, #1e1b4b 100%);
+                box-shadow: 0 0 25px rgba(139, 92, 246, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.7);
+                margin-bottom: 12px;
+            "></div>
+            <h2 style="margin: 0; text-align: center;">Voice Agent</h2>
+        </div>
+    """, unsafe_allow_html=True)
 
 # 7. Display Chat History
 for msg in st.session_state.messages:
