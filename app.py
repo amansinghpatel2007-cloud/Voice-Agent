@@ -180,7 +180,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Realistic ElevenLabs-Style Deep Emerald Fluid Orb & Quick Prompts
+# 6. Exact ElevenLabs Signature Emerald Fluid Orb & Quick Prompts
 components.html("""
 <style>
   html, body {
@@ -199,10 +199,10 @@ components.html("""
     height: 82px;
     border-radius: 50%;
     overflow: hidden;
-    background: #033a2c;
+    background: #064e3b;
     box-shadow:
-      inset 0 2px 6px rgba(167, 243, 208, 0.45),
-      inset 0 -6px 12px rgba(2, 44, 34, 0.85);
+      inset 0 2px 5px rgba(167, 243, 208, 0.55),
+      inset 0 -5px 10px rgba(4, 120, 87, 0.9);
   }
   canvas {
     width: 100%;
@@ -210,15 +210,15 @@ components.html("""
     display: block;
     border-radius: 50%;
   }
-  /* Crisp glass dome highlight with rich emerald rim (no black border) */
+  /* Crisp 3D specular highlight with pure emerald edge (zero black) */
   #orb-glass {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     pointer-events: none;
     background:
-      radial-gradient(circle at 30% 24%, rgba(236, 253, 245, 0.42) 0%, rgba(52, 211, 153, 0.12) 26%, transparent 54%),
-      radial-gradient(circle at 50% 50%, transparent 62%, rgba(2, 44, 34, 0.55) 100%);
+      radial-gradient(circle at 30% 24%, rgba(236, 253, 245, 0.45) 0%, rgba(110, 231, 183, 0.14) 26%, transparent 52%),
+      radial-gradient(circle at 50% 50%, transparent 64%, rgba(6, 78, 59, 0.45) 100%);
   }
 </style>
 
@@ -246,19 +246,19 @@ components.html("""
     speed += (targetSpeed - speed) * 0.08;
     angle += speed;
 
-    // 1. Rich emerald base all the way to the edge (no black)
+    // 1. Jewel-toned ElevenLabs forest emerald base
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#044e3b";
+    ctx.fillStyle = "#065f46";
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Circulating layered emerald & jade fluid ribbons
-    ctx.globalCompositeOperation = "lighter";
+    // 2. Smooth circulating emerald & jade liquid waves
+    ctx.globalCompositeOperation = "screen";
 
     const waves = [
-      { rOffset: 26, radius: 66, phase: 0,           color1: "rgba(5, 150, 105, 0.85)",  color2: "rgba(4, 120, 87, 0)" },
-      { rOffset: 30, radius: 60, phase: 2.1,         color1: "rgba(16, 185, 129, 0.80)", color2: "rgba(5, 150, 105, 0)" },
-      { rOffset: 24, radius: 52, phase: 4.2,         color1: "rgba(52, 211, 153, 0.60)", color2: "rgba(16, 185, 129, 0)" },
-      { rOffset: 20, radius: 56, phase: 1.1, dir: -1, color1: "rgba(6, 95, 70, 0.85)",   color2: "rgba(4, 78, 59, 0)" }
+      { rOffset: 24, radius: 68, phase: 0,           color1: "rgba(16, 185, 129, 0.85)", color2: "rgba(5, 150, 105, 0)" },
+      { rOffset: 28, radius: 62, phase: 2.1,         color1: "rgba(52, 211, 153, 0.72)", color2: "rgba(16, 185, 129, 0)" },
+      { rOffset: 22, radius: 52, phase: 4.2,         color1: "rgba(110, 231, 183, 0.55)", color2: "rgba(52, 211, 153, 0)" },
+      { rOffset: 20, radius: 60, phase: 1.1, dir: -1, color1: "rgba(5, 150, 105, 0.80)",  color2: "rgba(6, 95, 70, 0)" }
     ];
 
     waves.forEach((wv) => {
@@ -268,7 +268,7 @@ components.html("""
       const x = cx + Math.cos(a) * (wv.rOffset + wobble);
       const y = cy + Math.sin(a) * (wv.rOffset + wobble);
 
-      const grad = ctx.createRadialGradient(x, y, 6, x, y, wv.radius);
+      const grad = ctx.createRadialGradient(x, y, 8, x, y, wv.radius);
       grad.addColorStop(0, wv.color1);
       grad.addColorStop(1, wv.color2);
 
@@ -277,15 +277,6 @@ components.html("""
       ctx.arc(x, y, wv.radius, 0, Math.PI * 2);
       ctx.fill();
     });
-
-    // 3. Gentle emerald depth shading (keeps color rich without turning black)
-    ctx.globalCompositeOperation = "multiply";
-    const depthGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, w / 2);
-    depthGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
-    depthGrad.addColorStop(0.72, "rgba(210, 245, 230, 0.92)");
-    depthGrad.addColorStop(1, "rgba(65, 145, 115, 0.95)");
-    ctx.fillStyle = depthGrad;
-    ctx.fillRect(0, 0, w, h);
 
     requestAnimationFrame(drawOrb);
   }
