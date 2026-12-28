@@ -243,7 +243,7 @@ st.markdown("""
     </style>
  #   <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
   #      <div id="voice-orb"></div>
-        <h2 style="margin: 0; padding: 0; text-align: center; width: 100%;">Voice Agent</h2>
+  #      <h2 style="margin: 0; padding: 0; text-align: center; width: 100%;">Voice Agent</h2>
  #   </div>
 #""", unsafe_allow_html=True)
 
