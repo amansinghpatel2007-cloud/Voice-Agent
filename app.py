@@ -180,48 +180,65 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Centered ElevenLabs-Style Emerald Rotating Orb & Quick Prompts
+# 6. Centered ElevenLabs-Style Dual-Wave Emerald Orb & Quick Prompts
 st.markdown("""
     <style>
-    @keyframes spinFluid {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+    @keyframes swirlClockwise {
+        0% { transform: rotate(0deg) scale(1.05); }
+        50% { transform: rotate(180deg) scale(1.18); }
+        100% { transform: rotate(360deg) scale(1.05); }
+    }
+    @keyframes swirlCounter {
+        0% { transform: rotate(360deg) scale(1.12); }
+        50% { transform: rotate(180deg) scale(1.0); }
+        100% { transform: rotate(0deg) scale(1.12); }
     }
     #voice-orb {
         position: relative;
-        width: 68px;
-        height: 68px;
+        width: 72px;
+        height: 72px;
         margin: 1rem auto 14px auto;
         border-radius: 50%;
         overflow: hidden;
         background: #021c14;
-        box-shadow: inset 0 2px 6px rgba(167, 243, 208, 0.4), inset 0 -5px 12px rgba(0, 0, 0, 0.9);
+        box-shadow: inset 0 2px 6px rgba(167, 243, 208, 0.45), inset 0 -6px 14px rgba(0, 0, 0, 0.92);
     }
+    /* Primary emerald fluid wave (slow drift at rest) */
     #voice-orb::before {
         content: "";
         position: absolute;
-        inset: -25%;
+        inset: -30%;
         background: conic-gradient(
             from 0deg,
-            #021c14,
-            #047857,
-            #10b981,
-            #6ee7b7,
-            #065f46,
-            #021c14
+            #021c14 0%,
+            #047857 25%,
+            #10b981 48%,
+            #6ee7b7 62%,
+            #064e3b 82%,
+            #021c14 100%
         );
         filter: blur(7px);
-        animation: spinFluid 7s linear infinite;
+        animation: swirlClockwise 9s linear infinite;
     }
+    /* Secondary counter-rotating ribbon + glass highlight */
     #voice-orb::after {
         content: "";
         position: absolute;
-        inset: 2px;
+        inset: -20%;
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.5) 0%, rgba(16, 185, 129, 0.12) 38%, transparent 72%);
+        background:
+            radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0%, rgba(110, 231, 183, 0.15) 32%, transparent 62%),
+            conic-gradient(from 180deg, transparent 0%, rgba(16, 185, 129, 0.55) 35%, rgba(167, 243, 208, 0.45) 55%, transparent 85%);
+        mix-blend-mode: screen;
+        filter: blur(5px);
+        animation: swirlCounter 12s linear infinite;
     }
+    /* High-speed fluid circulation when speaking */
     #voice-orb.speaking::before {
-        animation: spinFluid 1.5s linear infinite;
+        animation: swirlClockwise 1.4s linear infinite;
+    }
+    #voice-orb.speaking::after {
+        animation: swirlCounter 1.9s linear infinite;
     }
     </style>
     <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
