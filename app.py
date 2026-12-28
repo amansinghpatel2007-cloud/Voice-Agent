@@ -14,7 +14,6 @@ from google.genai.errors import ServerError
 # 1. Page Configuration
 st.set_page_config(page_title="Voice Agent", page_icon="🔮", layout="centered")
 
-# Hide default Streamlit menu/footer clutter
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -22,25 +21,22 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 2. Live Weather Tool (Full Working Open-Meteo Endpoints)
+# 2. Live Weather Tool
 def get_weather(city: str) -> str:
     """Gets the current real-time weather for a given city."""
     try:
         geo_url = f"https://open-meteo.com{city}&count=1&language=en&format=json"
         geo_res = requests.get(geo_url, timeout=5).json()
-
         if not geo_res.get("results"):
             return f"Could not find location data for {city}."
 
         lat = geo_res["results"][0]["latitude"]
         lon = geo_res["results"][0]["longitude"]
-
         weather_url = (
             f"https://open-meteo.com{lat}&longitude={lon}"
             "&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
         )
         weather_res = requests.get(weather_url, timeout=5).json()
-
         current = weather_res["current"]
         return (
             f"Live weather in {city}: {current['temperature_2m']}°C, "
@@ -50,7 +46,7 @@ def get_weather(city: str) -> str:
     except Exception as e:
         return f"Error fetching weather: {e}"
 
-# 3. Hybrid Voice Output + Orb Glow Sync
+# 3. Voice Output + Orb Glow Sync
 @st.cache_resource
 def get_client():
     return genai.Client()
@@ -59,11 +55,7 @@ async def _generate_en_male_audio(text: str) -> bytes:
     for voice_id in ["en-US-GuyNeural", "en-US-AndrewMultilingualNeural"]:
         try:
             communicate = edge_tts.Communicate(
-                text,
-                voice=voice_id,
-                rate="-10%",
-                max_retries=2,
-                retry_delay=0.5,
+                text, voice=voice_id, rate="-10%", max_retries=2, retry_delay=0.5
             )
             audio_bytes = b""
             async for chunk in communicate.stream():
@@ -76,7 +68,6 @@ async def _generate_en_male_audio(text: str) -> bytes:
     return b""
 
 def speak_browser_voice(text: str, is_hindi: bool):
-    """Plays browser voice and triggers orb glow while speaking."""
     safe_text = json.dumps(text)
     target_lang = "hi-IN" if is_hindi else "en-US"
     rate = 1.0 if is_hindi else 0.90
@@ -133,13 +124,11 @@ def speak_browser_voice(text: str, is_hindi: bool):
     components.html(js_code, height=0, width=0)
 
 def speak_response(text: str):
-    """Plays neural male MP3 for English or browser female voice for Hindi, pulsing the orb."""
     clean_text = re.sub(r"[*_#`~]", "", text).strip()
     if not clean_text:
         return
 
     is_hindi = bool(re.search(r"[\u0900-\u097F]", clean_text))
-
     if is_hindi:
         speak_browser_voice(clean_text, is_hindi=True)
     else:
@@ -166,14 +155,13 @@ def speak_response(text: str):
 if "chat" not in st.session_state:
     client = get_client()
     st.session_state.chat = client.chats.create(
-        model="gemini-3.5-flash-lite",
+        model="gemini-2.5-flash",
         config=types.GenerateContentConfig(
             system_instruction=(
                 "You are a helpful, friendly Voice Agent. Follow these strict language rules:\n"
                 "1. If the user writes in English, reply ONLY in clear, natural English.\n"
-                "2. If the user writes in Hindi (either in Devanagari script or Romanized Hindi/Hinglish), "
-                "reply strictly in natural Hindi using Devanagari script (हिंदी में) and female grammatical forms "
-                "(such as 'कर सकती हूँ', 'बता सकती हूँ').\n"
+                "2. If the user writes in Hindi (Devanagari or Hinglish), reply strictly in natural Hindi "
+                "using Devanagari script (हिंदी में) and female grammatical forms ('कर सकती हूँ', 'बता सकती हूँ').\n"
                 "3. Keep responses conversational, concise (2 to 3 short sentences), and avoid markdown formatting "
                 "or bullet points so they sound natural when read aloud.\n"
                 "4. Use your weather tool whenever asked about current weather, and translate the weather details "
@@ -186,13 +174,13 @@ if "chat" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# 5. Clean Sidebar Controls
+# 5. Sidebar Controls
 with st.sidebar:
     if st.button("🗑️ Clear Conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
 
-# 6. Persistent Centered Glowing Orb & Quick Prompts
+# 6. Centered Glowing Orb & Quick Prompts
 st.markdown("""
     <style>
     @keyframes voicePulse {
@@ -221,12 +209,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 quick_prompt = None
-
 if not st.session_state.messages:
-    st.markdown(
-        "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
-        unsafe_allow_html=True
-    )
+    st.markdown("<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns(3)
     with col1:
         if st.button("🌤️ Bhopal Weather", use_container_width=True):
@@ -243,12 +227,24 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# 8. Full-Width Chat Input Bar
+# 8. Input & Reply Generation
 text_prompt = st.chat_input("Message Voice Agent...")
 prompt = quick_prompt or text_prompt
 
-# 9. Generate Reply & Hybrid Voice Output
 if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
+
+    with st.chat_message("assistant"):
+        for attempt in range(3):
+            try:
+                response = st.session_state.chat.send_message(prompt)
+                break
+            except ServerError:
+                if attempt < 2:
+                    time.sleep(2)
+                else:
+                    st.warning("AI servers are busy right now. Please try again.")
+                    st.stop()
+            except Exception as e:
