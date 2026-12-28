@@ -180,86 +180,121 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Centered ElevenLabs-Style Emerald Orb & Quick Prompts
-st.markdown("""
-    <style>
-    @keyframes morphEmerald {
-        0%, 100% {
-            border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
-            transform: rotate(0deg) scale(1);
-        }
-        33% {
-            border-radius: 54% 46% 52% 48% / 48% 53% 47% 52%;
-            transform: rotate(120deg) scale(1.03);
-        }
-        66% {
-            border-radius: 47% 53% 48% 52% / 53% 47% 52% 48%;
-            transform: rotate(240deg) scale(0.98);
-        }
-    }
-    @keyframes emeraldPlasma {
-        0% {
-            background-position: 0% 50%, 100% 50%, 50% 0%;
-            transform: rotate(0deg) scale(1.15);
-        }
-        50% {
-            background-position: 100% 50%, 0% 50%, 50% 100%;
-            transform: rotate(180deg) scale(1.26);
-        }
-        100% {
-            background-position: 0% 50%, 100% 50%, 50% 0%;
-            transform: rotate(360deg) scale(1.15);
-        }
-    }
-    #voice-orb {
-        position: relative;
-        width: 76px;
-        height: 76px;
-        margin: 1.5rem auto 1.5rem auto;
-        border-radius: 50%;
-        overflow: hidden;
-        background: #010a07;
-        box-shadow:
-            inset 0 2px 5px rgba(110, 231, 183, 0.35),
-            inset 0 -12px 22px rgba(0, 0, 0, 0.98),
-            inset 4px 0 14px rgba(4, 120, 87, 0.55);
-        animation: morphEmerald 10s ease-in-out infinite;
-    }
-    /* Deep ElevenLabs emerald plasma ribbons */
-    #voice-orb::before {
-        content: "";
-        position: absolute;
-        inset: -35%;
-        background:
-            radial-gradient(circle at 26% 30%, #059669 0%, transparent 48%),
-            radial-gradient(circle at 74% 64%, #10b981 0%, transparent 46%),
-            radial-gradient(circle at 48% 82%, #064e3b 0%, transparent 58%);
-        background-size: 160% 160%;
-        filter: blur(8px);
-        animation: emeraldPlasma 9s ease-in-out infinite;
-    }
-    /* 3D glass dome reflection & deep obsidian rim */
-    #voice-orb::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background:
-            radial-gradient(circle at 32% 24%, rgba(209, 250, 229, 0.34) 0%, rgba(16, 185, 129, 0.08) 22%, transparent 48%),
-            radial-gradient(circle at 50% 50%, transparent 48%, rgba(1, 7, 5, 0.93) 100%);
-    }
-    /* Active speaking state: faster liquid morphing & rapid internal wave circulation */
-    #voice-orb.speaking {
-        animation: morphEmerald 2.4s ease-in-out infinite;
-    }
-    #voice-orb.speaking::before {
-        animation: emeraldPlasma 1.8s ease-in-out infinite;
-    }
-    </style>
-    <div style="width: 100%; display: flex; justify-content: center;">
-        <div id="voice-orb"></div>
-    </div>
-""", unsafe_allow_html=True)
+# 6. Realistic ElevenLabs-Style Deep Emerald Fluid Orb & Quick Prompts
+components.html("""
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 110px;
+    overflow: hidden;
+  }
+  #orb-wrap {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #010d09;
+    box-shadow:
+      inset 0 2px 6px rgba(167, 243, 208, 0.35),
+      inset 0 -10px 18px rgba(0, 0, 0, 0.95);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+  }
+  /* 3D glass specular highlight & deep dark-emerald rim */
+  #orb-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(236, 253, 245, 0.38) 0%, rgba(16, 185, 129, 0.08) 24%, transparent 50%),
+      radial-gradient(circle at 50% 50%, transparent 54%, rgba(1, 10, 7, 0.92) 100%);
+  }
+</style>
+
+<div id="orb-wrap">
+  <canvas id="eleven-orb" width="164" height="164"></canvas>
+  <div id="orb-glass"></div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById("eleven-orb");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  // Expose speaking state on parent window so speak_response() controls it directly
+  window.parent.voiceOrbSpeaking = false;
+
+  let angle = 0;
+  let speed = 0.018;
+
+  function drawOrb() {
+    const targetSpeed = window.parent.voiceOrbSpeaking ? 0.095 : 0.018;
+    speed += (targetSpeed - speed) * 0.08;
+    angle += speed;
+
+    // 1. Deep ElevenLabs forest-obsidian base
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#01120c";
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Circulating layered emerald fluid ribbons
+    ctx.globalCompositeOperation = "lighter";
+
+    const waves = [
+      { rOffset: 24, radius: 58, phase: 0,           color1: "rgba(4, 120, 87, 0.85)",  color2: "rgba(2, 44, 34, 0)" },
+      { rOffset: 28, radius: 52, phase: 2.1,         color1: "rgba(16, 185, 129, 0.75)", color2: "rgba(4, 120, 87, 0)" },
+      { rOffset: 22, radius: 44, phase: 4.2,         color1: "rgba(52, 211, 153, 0.55)", color2: "rgba(6, 78, 59, 0)" },
+      { rOffset: 18, radius: 48, phase: 1.1, dir: -1, color1: "rgba(6, 95, 70, 0.80)",   color2: "rgba(1, 18, 12, 0)" }
+    ];
+
+    waves.forEach((wv) => {
+      const dir = wv.dir || 1;
+      const a = angle * dir + wv.phase;
+      const wobble = Math.sin(angle * 1.7 + wv.phase) * 6;
+      const x = cx + Math.cos(a) * (wv.rOffset + wobble);
+      const y = cy + Math.sin(a) * (wv.rOffset + wobble);
+
+      const grad = ctx.createRadialGradient(x, y, 4, x, y, wv.radius);
+      grad.addColorStop(0, wv.color1);
+      grad.addColorStop(1, wv.color2);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, wv.radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 3. Dark inner core contrast so it looks deep & dimensional, never washed out
+    ctx.globalCompositeOperation = "multiply";
+    const depthGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w / 2);
+    depthGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    depthGrad.addColorStop(0.65, "rgba(180, 230, 210, 0.85)");
+    depthGrad.addColorStop(1, "rgba(10, 35, 25, 0.98)");
+    ctx.fillStyle = depthGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    requestAnimationFrame(drawOrb);
+  }
+
+  drawOrb();
+})();
+</script>
+""", height=115)
 
 quick_prompt = None
 if not st.session_state.messages:
