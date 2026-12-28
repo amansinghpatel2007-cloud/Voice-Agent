@@ -184,13 +184,13 @@ with st.sidebar:
 st.markdown("""
     <style>
     @keyframes swirlClockwise {
-        0% { transform: rotate(0deg) scale(1.05); }
-        50% { transform: rotate(180deg) scale(1.18); }
-        100% { transform: rotate(360deg) scale(1.05); }
+        0% { transform: rotate(0deg) scale(1.06); }
+        50% { transform: rotate(180deg) scale(1.16); }
+        100% { transform: rotate(360deg) scale(1.06); }
     }
     @keyframes swirlCounter {
         0% { transform: rotate(360deg) scale(1.12); }
-        50% { transform: rotate(180deg) scale(1.0); }
+        50% { transform: rotate(180deg) scale(1.02); }
         100% { transform: rotate(0deg) scale(1.12); }
     }
     #voice-orb {
@@ -200,37 +200,39 @@ st.markdown("""
         margin: 1.5rem auto 1.5rem auto;
         border-radius: 50%;
         overflow: hidden;
-        background: #021c14;
-        box-shadow: inset 0 2px 6px rgba(167, 243, 208, 0.45), inset 0 -6px 14px rgba(0, 0, 0, 0.92);
+        background: #010f0a;
+        box-shadow: inset 0 2px 5px rgba(52, 211, 153, 0.35), inset 0 -8px 16px rgba(0, 0, 0, 0.96);
     }
+    /* Deep velvety emerald fluid base */
     #voice-orb::before {
         content: "";
         position: absolute;
         inset: -30%;
         background: conic-gradient(
             from 0deg,
-            #021c14 0%,
-            #047857 25%,
-            #10b981 48%,
-            #6ee7b7 62%,
-            #064e3b 82%,
-            #021c14 100%
+            #010f0a 0%,
+            #022c22 25%,
+            #047857 48%,
+            #10b981 58%,
+            #064e3b 76%,
+            #010f0a 100%
         );
         filter: blur(7px);
         animation: swirlClockwise 9s linear infinite;
     }
+    /* Rich secondary emerald wave + subtle glass rim (no pale washout) */
     #voice-orb::after {
         content: "";
         position: absolute;
-        inset: -20%;
+        inset: -15%;
         border-radius: 50%;
         background:
-            radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0%, rgba(110, 231, 183, 0.15) 32%, transparent 62%),
-            conic-gradient(from 180deg, transparent 0%, rgba(16, 185, 129, 0.55) 35%, rgba(167, 243, 208, 0.45) 55%, transparent 85%);
-        mix-blend-mode: screen;
+            radial-gradient(circle at 30% 25%, rgba(167, 243, 208, 0.28) 0%, transparent 42%),
+            conic-gradient(from 180deg, rgba(1, 15, 10, 0.7) 0%, rgba(5, 150, 105, 0.55) 40%, rgba(2, 44, 34, 0.8) 75%, rgba(1, 15, 10, 0.7) 100%);
         filter: blur(5px);
         animation: swirlCounter 12s linear infinite;
     }
+    /* High-speed fluid circulation when speaking */
     #voice-orb.speaking::before {
         animation: swirlClockwise 1.4s linear infinite;
     }
