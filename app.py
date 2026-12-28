@@ -12,7 +12,7 @@ from google.genai import types
 from google.genai.errors import ServerError
 
 # 1. Page Configuration
-st.set_page_config(page_title="Voice Agent", page_icon="✨", layout="centered")
+st.set_page_config(page_title="Voice Agent", page_icon="🔮", layout="centered")
 
 # Hide default Streamlit menu/footer clutter
 st.markdown("""
@@ -185,7 +185,7 @@ with st.sidebar:
 
 # 6. Welcome Header & Quick Prompts
 if not st.session_state.messages:
-    st.markdown("<h2 style='text-align: center; margin-top: 2rem;'>✨ Voice Agent</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align: center; margin-top: 2rem;'>🔮 Voice Agent</h2>", unsafe_allow_html=True)
     st.markdown(
         "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
         unsafe_allow_html=True
