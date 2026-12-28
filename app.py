@@ -199,10 +199,10 @@ components.html("""
     height: 82px;
     border-radius: 50%;
     overflow: hidden;
-    background: #010d09;
+    background: #033a2c;
     box-shadow:
-      inset 0 2px 6px rgba(167, 243, 208, 0.35),
-      inset 0 -10px 18px rgba(0, 0, 0, 0.95);
+      inset 0 2px 6px rgba(167, 243, 208, 0.45),
+      inset 0 -6px 12px rgba(2, 44, 34, 0.85);
   }
   canvas {
     width: 100%;
@@ -210,15 +210,15 @@ components.html("""
     display: block;
     border-radius: 50%;
   }
-  /* 3D glass specular highlight & deep dark-emerald rim */
+  /* Crisp glass dome highlight with rich emerald rim (no black border) */
   #orb-glass {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     pointer-events: none;
     background:
-      radial-gradient(circle at 30% 24%, rgba(236, 253, 245, 0.38) 0%, rgba(16, 185, 129, 0.08) 24%, transparent 50%),
-      radial-gradient(circle at 50% 50%, transparent 54%, rgba(1, 10, 7, 0.92) 100%);
+      radial-gradient(circle at 30% 24%, rgba(236, 253, 245, 0.42) 0%, rgba(52, 211, 153, 0.12) 26%, transparent 54%),
+      radial-gradient(circle at 50% 50%, transparent 62%, rgba(2, 44, 34, 0.55) 100%);
   }
 </style>
 
@@ -236,7 +236,6 @@ components.html("""
   const cx = w / 2;
   const cy = h / 2;
 
-  // Expose speaking state on parent window so speak_response() controls it directly
   window.parent.voiceOrbSpeaking = false;
 
   let angle = 0;
@@ -247,19 +246,19 @@ components.html("""
     speed += (targetSpeed - speed) * 0.08;
     angle += speed;
 
-    // 1. Deep ElevenLabs forest-obsidian base
+    // 1. Rich emerald base all the way to the edge (no black)
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#01120c";
+    ctx.fillStyle = "#044e3b";
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Circulating layered emerald fluid ribbons
+    // 2. Circulating layered emerald & jade fluid ribbons
     ctx.globalCompositeOperation = "lighter";
 
     const waves = [
-      { rOffset: 24, radius: 58, phase: 0,           color1: "rgba(4, 120, 87, 0.85)",  color2: "rgba(2, 44, 34, 0)" },
-      { rOffset: 28, radius: 52, phase: 2.1,         color1: "rgba(16, 185, 129, 0.75)", color2: "rgba(4, 120, 87, 0)" },
-      { rOffset: 22, radius: 44, phase: 4.2,         color1: "rgba(52, 211, 153, 0.55)", color2: "rgba(6, 78, 59, 0)" },
-      { rOffset: 18, radius: 48, phase: 1.1, dir: -1, color1: "rgba(6, 95, 70, 0.80)",   color2: "rgba(1, 18, 12, 0)" }
+      { rOffset: 26, radius: 66, phase: 0,           color1: "rgba(5, 150, 105, 0.85)",  color2: "rgba(4, 120, 87, 0)" },
+      { rOffset: 30, radius: 60, phase: 2.1,         color1: "rgba(16, 185, 129, 0.80)", color2: "rgba(5, 150, 105, 0)" },
+      { rOffset: 24, radius: 52, phase: 4.2,         color1: "rgba(52, 211, 153, 0.60)", color2: "rgba(16, 185, 129, 0)" },
+      { rOffset: 20, radius: 56, phase: 1.1, dir: -1, color1: "rgba(6, 95, 70, 0.85)",   color2: "rgba(4, 78, 59, 0)" }
     ];
 
     waves.forEach((wv) => {
@@ -269,7 +268,7 @@ components.html("""
       const x = cx + Math.cos(a) * (wv.rOffset + wobble);
       const y = cy + Math.sin(a) * (wv.rOffset + wobble);
 
-      const grad = ctx.createRadialGradient(x, y, 4, x, y, wv.radius);
+      const grad = ctx.createRadialGradient(x, y, 6, x, y, wv.radius);
       grad.addColorStop(0, wv.color1);
       grad.addColorStop(1, wv.color2);
 
@@ -279,12 +278,12 @@ components.html("""
       ctx.fill();
     });
 
-    // 3. Dark inner core contrast so it looks deep & dimensional, never washed out
+    // 3. Gentle emerald depth shading (keeps color rich without turning black)
     ctx.globalCompositeOperation = "multiply";
-    const depthGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w / 2);
-    depthGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-    depthGrad.addColorStop(0.65, "rgba(180, 230, 210, 0.85)");
-    depthGrad.addColorStop(1, "rgba(10, 35, 25, 0.98)");
+    const depthGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, w / 2);
+    depthGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    depthGrad.addColorStop(0.72, "rgba(210, 245, 230, 0.92)");
+    depthGrad.addColorStop(1, "rgba(65, 145, 115, 0.95)");
     ctx.fillStyle = depthGrad;
     ctx.fillRect(0, 0, w, h);
 
