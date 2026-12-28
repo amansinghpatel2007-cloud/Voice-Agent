@@ -247,4 +247,4 @@ if prompt:
                 else:
                     st.warning("AI servers are busy right now. Please try again.")
                     st.stop()
-            except Exception as e:
+             except Exception as e:
