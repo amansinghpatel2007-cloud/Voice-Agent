@@ -12,7 +12,7 @@ from google.genai import types
 from google.genai.errors import ServerError
 
 # 1. Page Configuration
-st.set_page_config(page_title="AI Voice Agent", page_icon="*", layout="centered")
+st.set_page_config(page_title="Voice Agent", page_icon="", layout="centered")
 
 # Hide default Streamlit menu/footer clutter
 st.markdown("""
@@ -160,7 +160,7 @@ if "chat" not in st.session_state:
         model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(
             system_instruction=(
-                "You are a helpful, friendly AI Chatbot. Follow these strict language rules:\n"
+                "You are a helpful, friendly Voice Agent. Follow these strict language rules:\n"
                 "1. If the user writes in English, reply ONLY in clear, natural English.\n"
                 "2. If the user writes in Hindi (either in Devanagari script or Romanized Hindi/Hinglish), "
                 "reply strictly in natural Hindi using Devanagari script (हिंदी में) and female grammatical forms "
@@ -185,7 +185,7 @@ with st.sidebar:
 
 # 6. Welcome Header & Quick Prompts
 if not st.session_state.messages:
-    st.markdown("<h2 style='text-align: center; margin-top: 2rem;'>🤖 AI Chatbot</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align: center; margin-top: 2rem;'>🎙️ Voice Agent</h2>", unsafe_allow_html=True)
     st.markdown(
         "<p style='text-align: center; color: gray;'>Ask in English or Hindi</p>",
         unsafe_allow_html=True
@@ -211,7 +211,7 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
 
 # 8. Full-Width Chat Input Bar
-text_prompt = st.chat_input("Message AI Chatbot...")
+text_prompt = st.chat_input("Message Voice Agent...")
 prompt = quick_prompt or text_prompt
 
 # 9. Generate Reply & Hybrid Voice Output
