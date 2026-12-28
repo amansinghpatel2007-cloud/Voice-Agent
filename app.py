@@ -12,7 +12,7 @@ from google.genai import types
 from google.genai.errors import ServerError
 
 # 1. Page Configuration
-st.set_page_config(page_title="AI Voice Agent", page_icon="", layout="centered")
+st.set_page_config(page_title="AI Voice Agent", page_icon="*", layout="centered")
 
 # Hide default Streamlit menu/footer clutter
 st.markdown("""
