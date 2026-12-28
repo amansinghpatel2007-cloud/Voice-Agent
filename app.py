@@ -188,7 +188,7 @@ quick_prompt = None
 
 if not st.session_state.messages:
     st.markdown("""
-        <div style="display: flex; flex-direction: column; align-items: center; margin-top: 2rem; margin-bottom: 1rem;">
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 2rem; margin-bottom: 1rem;">
             <div style="
                 width: 64px;
                 height: 64px;
