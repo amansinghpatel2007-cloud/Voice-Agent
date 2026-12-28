@@ -247,4 +247,14 @@ if prompt:
                 else:
                     st.warning("AI servers are busy right now. Please try again.")
                     st.stop()
-             except Exception as e:
+            except Exception as e:
+                st.error(f"Error: {e}")
+                st.stop()
+
+        reply = response.text or "Sorry, I couldn't generate a response."
+        st.markdown(reply)
+        speak_response(reply)
+
+    st.session_state.messages.append({"role": "assistant", "content": reply})
+    if quick_prompt:
+        st.rerun()
