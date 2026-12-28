@@ -180,7 +180,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# 6. Centered ElevenLabs-Style Rotating Orb & Quick Prompts
+# 6. Centered ElevenLabs-Style Emerald Rotating Orb & Quick Prompts
 st.markdown("""
     <style>
     @keyframes spinFluid {
@@ -194,8 +194,8 @@ st.markdown("""
         margin: 1rem auto 14px auto;
         border-radius: 50%;
         overflow: hidden;
-        background: #0f172a;
-        box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -4px 10px rgba(0, 0, 0, 0.8);
+        background: #021c14;
+        box-shadow: inset 0 2px 6px rgba(167, 243, 208, 0.4), inset 0 -5px 12px rgba(0, 0, 0, 0.9);
     }
     #voice-orb::before {
         content: "";
@@ -203,25 +203,25 @@ st.markdown("""
         inset: -25%;
         background: conic-gradient(
             from 0deg,
-            #1e1b4b,
-            #6366f1,
-            #38bdf8,
-            #c084fc,
-            #0f172a,
-            #1e1b4b
+            #021c14,
+            #047857,
+            #10b981,
+            #6ee7b7,
+            #065f46,
+            #021c14
         );
-        filter: blur(8px);
+        filter: blur(7px);
         animation: spinFluid 7s linear infinite;
     }
     #voice-orb::after {
         content: "";
         position: absolute;
-        inset: 3px;
+        inset: 2px;
         border-radius: 50%;
-        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.05) 35%, transparent 70%);
+        background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.5) 0%, rgba(16, 185, 129, 0.12) 38%, transparent 72%);
     }
     #voice-orb.speaking::before {
-        animation: spinFluid 1.6s linear infinite;
+        animation: spinFluid 1.5s linear infinite;
     }
     </style>
     <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
